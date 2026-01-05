@@ -1,0 +1,110 @@
+{
+  "experiments": {
+    "ONS_delta_sweep": {
+      "delta_values": [
+        0.1,
+        1.0,
+        10.0
+      ],
+      "tau": 200,
+      "deletion_size": 10,
+      "streams": [
+        "stationary",
+        "drift"
+      ],
+      "spectral_visualizations": true
+    },
+    "OGD_schedule_sweep": {
+      "schedules": [
+        "sqrt",
+        "constant"
+      ],
+      "tau": 200,
+      "deletion_size": 10,
+      "streams": [
+        "stationary",
+        "drift"
+      ],
+      "spectral_visualizations": false
+    },
+    "deletion_size_sweep": {
+      "deletion_sizes": [
+        5,
+        10,
+        20
+      ],
+      "tau": 200,
+      "algorithms": [
+        "OGD",
+        "ONS"
+      ],
+      "streams": [
+        "stationary",
+        "drift"
+      ],
+      "spectral_visualizations": "ONS only"
+    },
+    "tau_sweep": {
+      "tau_values": [
+        100,
+        200,
+        300
+      ],
+      "deletion_size": 10,
+      "algorithms": [
+        "OGD",
+        "ONS"
+      ],
+      "streams": [
+        "stationary",
+        "drift"
+      ],
+      "spectral_visualizations": "ONS only"
+    }
+  },
+  "default_parameters": {
+    "T": 400,
+    "d": 2,
+    "OGD": {
+      "eta0": 0.6,
+      "R": 5.0,
+      "schedule": "sqrt"
+    },
+    "ONS": {
+      "delta": 1.0,
+      "eta": 1.0,
+      "R": 5.0
+    }
+  },
+  "spectral_visualizations": {
+    "description": "Hessian evolution visualizations for ONS experiments",
+    "types": [
+      "hessian_heatmap",
+      "eigenspace",
+      "geometry",
+      "spectral_fingerprint"
+    ],
+    "formats": [
+      "html",
+      "png"
+    ],
+    "location": "results/deletion_sweeps/plots/spectral/",
+    "n_frames": 50
+  },
+  "interventions": {
+    "description": "Partial reset and decay interventions for ONS experiments",
+    "types": [
+      "partial_reset",
+      "decay"
+    ],
+    "partial_reset": {
+      "parameter": "intervention_alpha",
+      "description": "Pushes eigenvalues toward alpha * delta"
+    },
+    "decay": {
+      "parameter": "intervention_beta",
+      "description": "Uniformly rescales eigenvalues by beta"
+    },
+    "usage": "python deletion_sweeps.py [sweeps] --intervention_type TYPE [--intervention_alpha ALPHA|--intervention_beta BETA]"
+  }
+}
