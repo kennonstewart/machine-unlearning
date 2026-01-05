@@ -12,6 +12,7 @@
 .vscode/
 .env
 .env.local
+.egg-info/
 
 pycache/
 __pycache__/

@@ -1,4 +1,23 @@
 {
+  "multi_seed": {
+    "n_seeds": 20,
+    "save_individual": false,
+    "statistics_computed": [
+      "mean",
+      "std",
+      "median",
+      "p5",
+      "p25",
+      "p75",
+      "p95"
+    ],
+    "confidence_level": 0.95,
+    "recovery_metrics": {
+      "recovery_time": "Steps until regret returns to pre-deletion level",
+      "overshoot": "Maximum regret after deletion minus regret at tau",
+      "recovery_rate": "Slope of regret in first 20 steps after deletion"
+    }
+  },
   "experiments": {
     "ONS_delta_sweep": {
       "delta_values": [
@@ -92,7 +111,7 @@
     "n_frames": 50
   },
   "interventions": {
-    "description": "Partial reset and decay interventions for ONS experiments",
+    "description": "Partial reset and decay interventions for ONS experiments. By default, all intervention configurations are run.",
     "types": [
       "partial_reset",
       "decay"
@@ -105,6 +124,54 @@
       "parameter": "intervention_beta",
       "description": "Uniformly rescales eigenvalues by beta"
     },
-    "usage": "python deletion_sweeps.py [sweeps] --intervention_type TYPE [--intervention_alpha ALPHA|--intervention_beta BETA]"
+    "default_configurations": [
+      {
+        "type": null,
+        "alpha": null,
+        "beta": null,
+        "label": "Baseline (standard unlearning)"
+      },
+      {
+        "type": "partial_reset",
+        "alpha": 0.3,
+        "beta": null,
+        "label": "Partial reset (light)"
+      },
+      {
+        "type": "partial_reset",
+        "alpha": 0.5,
+        "beta": null,
+        "label": "Partial reset (medium)"
+      },
+      {
+        "type": "partial_reset",
+        "alpha": 0.7,
+        "beta": null,
+        "label": "Partial reset (strong)"
+      },
+      {
+        "type": "decay",
+        "alpha": null,
+        "beta": 0.5,
+        "label": "Decay (strong)"
+      },
+      {
+        "type": "decay",
+        "alpha": null,
+        "beta": 0.7,
+        "label": "Decay (medium)"
+      },
+      {
+        "type": "decay",
+        "alpha": null,
+        "beta": 0.9,
+        "label": "Decay (light)"
+      }
+    ],
+    "usage": {
+      "run_all_interventions": "python scripts/run_deletion_sweeps.py [sweeps]  # Runs all interventions by default",
+      "run_single_intervention": "python scripts/run_deletion_sweeps.py [sweeps] --intervention_type TYPE [--intervention_alpha ALPHA|--intervention_beta BETA]",
+      "run_baseline_only": "python scripts/run_deletion_sweeps.py [sweeps] --no_all_interventions"
+    }
   }
 }

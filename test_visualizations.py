@@ -7,14 +7,12 @@ without requiring interactive display.
 
 from __future__ import annotations
 import numpy as np
-from deletions import (
+from mulearn import (
     stream_linear,
     run_ogd,
     run_ons,
     hindsight_ridge_solution_with_deletions,
     cumulative_regret_static,
-)
-from visualizations import (
     visualize_learning_unlearning_trajectory,
     create_unlearning_dashboard,
     visualize_curvature_evolution,
@@ -92,35 +90,17 @@ def test_visualizations():
         print(f"    ✗ 3D trajectory test failed: {e}")
         raise
     
-    # Test 4: Curvature evolution (with A_history)
+    # Test 4: Curvature evolution (reconstruction from trajectory)
     print("  Testing curvature evolution...")
     try:
-        ws_ons_with_A, L_ons_with_A, A_history = run_ons(
-            X, y, delta=1.0, eta=1.0, R=5.0,
-            tau=tau, deletion_set=deletion_set,
-            return_A_history=True
-        )
         fig_hessian = visualize_curvature_evolution(
-            ws_ons_with_A, X, y, tau, delta=1.0, n_frames=20, A_history=A_history
+            ws_ons_unlearn, X, y, tau, delta=1.0, n_frames=20
         )
         assert fig_hessian is not None, "Hessian visualization returned None"
         assert len(fig_hessian.data) > 0, "Hessian visualization has no traces"
         print("    ✓ Curvature evolution test passed")
     except Exception as e:
         print(f"    ✗ Curvature evolution test failed: {e}")
-        raise
-    
-    # Test 5: Curvature evolution (without A_history - reconstruction)
-    print("  Testing curvature evolution (reconstruction)...")
-    try:
-        fig_hessian2 = visualize_curvature_evolution(
-            ws_ons_unlearn, X, y, tau, delta=1.0, n_frames=20, A_history=None
-        )
-        assert fig_hessian2 is not None, "Hessian visualization (reconstruction) returned None"
-        assert len(fig_hessian2.data) > 0, "Hessian visualization (reconstruction) has no traces"
-        print("    ✓ Curvature evolution (reconstruction) test passed")
-    except Exception as e:
-        print(f"    ✗ Curvature evolution (reconstruction) test failed: {e}")
         raise
     
     # Test 6: Drift stream

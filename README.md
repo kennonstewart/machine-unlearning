@@ -13,36 +13,52 @@ This project explores how online learning algorithms behave when data points are
 
 ## Installation
 
-Install the required dependencies:
+Install the package in development mode:
 
 ```bash
-pip install -r requirements.txt
+pip install -e .
 ```
 
-Or install individually:
+Or install with development dependencies:
+
 ```bash
-pip install numpy matplotlib plotly
+pip install -e ".[dev]"
 ```
+
+This installs the `mulearn` package and all required dependencies (numpy, matplotlib, plotly).
 
 ## Project Structure
 
 ```
 machine-unlearning/
-├── deletions.py              # Core deletion-aware OCO algorithms
-├── deletion_sweeps.py         # Parameter sweep experiments
-├── visualizations.py          # Interactive Plotly visualizations
-├── visualization_examples.py  # Example visualization scripts
-├── test_visualizations.py     # Visualization tests
-├── oco.py                     # Basic OCO playground (OGD, FTRL, ONS)
-├── ons.py                     # ONS-specific implementations
-├── docs/                      # Documentation
+├── src/
+│   └── mulearn/              # Main package
+│       ├── data/             # Data stream generation
+│       ├── algorithms/       # OCO algorithms (OGD, ONS, FTRL)
+│       ├── losses/           # Loss functions
+│       ├── projections/      # Projection operators
+│       ├── metrics/          # Evaluation metrics
+│       ├── comparators/      # Comparator solutions
+│       ├── visualization/    # Interactive visualizations
+│       └── experiments/      # Experiment orchestration
+├── scripts/
+│   └── run_deletion_sweeps.py  # CLI for parameter sweeps
+├── tests/                    # Test suite
+├── docs/                     # Documentation
 │   ├── unlearning-paper.md
 │   ├── interactive-metrics.md
 │   ├── hysteresis-decomposition.md
 │   └── ons-experiment-instructions.md
+├── deletions.py              # DEPRECATED: Use mulearn package
+├── deletion_sweeps.py        # DEPRECATED: Use scripts/run_deletion_sweeps.py
+├── visualizations.py         # DEPRECATED: Use mulearn.visualization
+├── visualization_examples.py  # Example visualization scripts
+├── test_visualizations.py    # Visualization tests
+├── oco.py                    # Basic OCO playground
+├── ons.py                    # ONS-specific implementations
 └── results/
     └── deletion_sweeps/       # Experiment results
-        ├── plots/             # Generated plots (PNG)
+        ├── plots/             # Generated plots (PNG/HTML)
         ├── metrics/           # Saved metrics (NPZ)
         └── experiment_summary.json
 ```
@@ -54,7 +70,7 @@ machine-unlearning/
 Generate linear regression streams with optional drift:
 
 ```python
-from deletions import stream_linear
+from mulearn import stream_linear
 
 # Stationary stream
 X, y, w_stars = stream_linear(T=400, d=2, drift=False, seed=0)
@@ -68,7 +84,7 @@ X, y, w_stars = stream_linear(T=400, d=2, drift=True, seed=0)
 #### Online Gradient Descent (OGD)
 
 ```python
-from deletions import run_ogd
+from mulearn import run_ogd
 
 # Without deletions
 ws, L = run_ogd(X, y, eta0=0.6, R=5.0, schedule="sqrt")
@@ -82,7 +98,7 @@ ws, L = run_ogd(X, y, eta0=0.6, R=5.0, schedule="sqrt",
 #### Online Newton Step (ONS)
 
 ```python
-from deletions import run_ons
+from mulearn import run_ons
 
 # Without deletions
 ws, L = run_ons(X, y, delta=1.0, eta=1.0, R=5.0)
@@ -90,12 +106,20 @@ ws, L = run_ons(X, y, delta=1.0, eta=1.0, R=5.0)
 # With deletions at time tau
 ws, L = run_ons(X, y, delta=1.0, eta=1.0, R=5.0,
                 tau=200, deletion_set=deletion_set)
+
+# With interventions (partial reset or decay)
+ws, L, As_trajectory = run_ons(
+    X, y, delta=1.0, eta=1.0, R=5.0,
+    tau=200, deletion_set=deletion_set,
+    intervention_type="partial_reset",
+    intervention_alpha=0.5
+)
 ```
 
 ### Computing Metrics
 
 ```python
-from deletions import (
+from mulearn import (
     hindsight_ridge_solution_with_deletions,
     cumulative_regret_static,
     tracking_error
@@ -118,8 +142,10 @@ This repository includes comprehensive Plotly-based visualizations for exploring
 ### Quick Start
 
 ```python
-from deletions import stream_linear, run_ons, hindsight_ridge_solution_with_deletions, cumulative_regret_static
-from visualizations import create_unlearning_dashboard
+from mulearn import (
+    stream_linear, run_ons, hindsight_ridge_solution_with_deletions,
+    cumulative_regret_static, create_unlearning_dashboard
+)
 
 # Generate data and run experiments
 T, d = 400, 2
@@ -200,7 +226,7 @@ python test_visualizations.py
 - All visualizations assume d=2 parameter space (current experiments)
 - Visualizations are designed for Jupyter notebook use (`.show()` method)
 - Can save static versions using `fig.write_image()` if needed
-- For accurate Hessian tracking, use `run_ons(..., return_A_history=True)` and pass `A_history` to `visualize_curvature_evolution()`
+- For accurate Hessian tracking, use `intervention_type` parameter in `run_ons()` to get `As_trajectory`
 
 ## Deletion Dynamics Parameter Sweeps
 
@@ -210,19 +236,22 @@ The `deletion_sweeps.py` script systematically varies key parameters to understa
 
 #### Run all sweeps (takes ~5-10 minutes):
 ```bash
-python deletion_sweeps.py
+python scripts/run_deletion_sweeps.py
 ```
 
 #### Run specific sweeps:
 ```bash
 # Just ONS delta sweep
-python deletion_sweeps.py delta
+python scripts/run_deletion_sweeps.py delta
 
 # OGD schedule and deletion size sweeps
-python deletion_sweeps.py schedule size
+python scripts/run_deletion_sweeps.py schedule size
 
 # Multiple sweeps
-python deletion_sweeps.py delta schedule tau
+python scripts/run_deletion_sweeps.py delta schedule tau
+
+# With interventions
+python scripts/run_deletion_sweeps.py delta --intervention_type partial_reset --intervention_alpha 0.5
 ```
 
 ### Experiment Types
@@ -283,7 +312,7 @@ Additional documentation is available in the `docs/` directory:
 ### Basic Experiment
 
 ```python
-from deletions import stream_linear, run_ons, hindsight_ridge_solution_with_deletions, cumulative_regret_static
+from mulearn import stream_linear, run_ons, hindsight_ridge_solution_with_deletions, cumulative_regret_static
 
 # Setup
 T, d = 400, 2
@@ -310,7 +339,7 @@ print(f"Final cumulative regret: {R_unlearn[-1]:.4f}")
 ### Comparing Algorithms
 
 ```python
-from deletions import run_ogd, run_ons
+from mulearn import run_ogd, run_ons
 
 # Run both algorithms
 ws_ogd, L_ogd = run_ogd(X, y, eta0=0.6, R=5.0, schedule="sqrt",
@@ -324,6 +353,63 @@ R_ons = cumulative_regret_static(L_ons, X, y, w_star_del)
 
 print(f"OGD final regret: {R_ogd[-1]:.4f}")
 print(f"ONS final regret: {R_ons[-1]:.4f}")
+```
+
+## Development
+
+### Running Tests
+
+```bash
+# Run all tests
+pytest tests/
+
+# Run specific test file
+pytest tests/test_algorithms.py
+
+# With coverage
+pytest tests/ --cov=mulearn
+```
+
+### Code Quality
+
+```bash
+# Format code
+make format
+
+# Lint code
+make lint
+
+# Run tests
+make test
+```
+
+### Package Structure
+
+The `mulearn` package is organized into logical modules:
+
+- **`mulearn.data`**: Data stream generation
+- **`mulearn.algorithms`**: Online learning algorithms (OGD, ONS, FTRL)
+- **`mulearn.losses`**: Loss functions
+- **`mulearn.projections`**: Projection operators
+- **`mulearn.metrics`**: Evaluation metrics (regret, tracking, recovery)
+- **`mulearn.comparators`**: Comparator solutions for regret analysis
+- **`mulearn.visualization`**: Interactive Plotly visualizations
+- **`mulearn.experiments`**: Experiment orchestration and parameter sweeps
+
+### Migration from Old Code
+
+The old `deletions.py` and `deletion_sweeps.py` modules are deprecated but still functional. They now re-export from the new `mulearn` package with deprecation warnings.
+
+**Old imports (deprecated):**
+```python
+from deletions import run_ogd, run_ons
+from deletion_sweeps import run_ons_delta_sweep
+```
+
+**New imports (recommended):**
+```python
+from mulearn import run_ogd, run_ons
+from mulearn.experiments import run_ons_delta_sweep
 ```
 
 ## License

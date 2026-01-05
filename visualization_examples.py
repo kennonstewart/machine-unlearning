@@ -7,14 +7,12 @@ experiment data from deletion experiments.
 
 from __future__ import annotations
 import numpy as np
-from deletions import (
+from mulearn import (
     stream_linear,
     run_ogd,
     run_ons,
     hindsight_ridge_solution_with_deletions,
     cumulative_regret_static,
-)
-from visualizations import (
     visualize_learning_unlearning_trajectory,
     create_unlearning_dashboard,
     visualize_curvature_evolution,
@@ -74,14 +72,9 @@ def example_stationary_stream():
     fig_3d.show()
     
     print("  Creating curvature evolution (this may take a moment)...")
-    # Run ONS with A_history for accurate Hessian tracking
-    ws_ons_with_A, L_ons_with_A, A_history = run_ons(
-        X, y, delta=1.0, eta=1.0, R=5.0,
-        tau=tau, deletion_set=deletion_set,
-        return_A_history=True
-    )
+    # Run ONS - curvature evolution will reconstruct A_t from trajectory
     fig_hessian = visualize_curvature_evolution(
-        ws_ons_with_A, X, y, tau, delta=1.0, n_frames=50, A_history=A_history
+        ws_ons_unlearn, X, y, tau, delta=1.0, n_frames=50
     )
     fig_hessian.show()
     

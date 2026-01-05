@@ -1,0 +1,2 @@
+Intervention,Recovery Time (mean),Recovery Time (std),Overshoot (mean),Overshoot (std),Recovery Rate (mean),Recovery Rate (std),Param Shock (mean),Param Shock (std),Final Regret
+Baseline,78.35,18.6474529091777,0.7337442758512733,0.10205091323652998,0.01982732156936487,0.0039034056383026668,0.04883168236597455,0.009954866206483504,-6.618731180173472
